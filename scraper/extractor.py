@@ -344,6 +344,7 @@ def _labelled_value(text: str, label_regex: re.Pattern[str]) -> str:
 
 
 def _normalize_fee(value: str) -> str:
+    value = re.sub(r"^[➢•●◆▪◦○·・\s]+", "", value)
     if len(value) > 12:
         match = _FEE_VALUE_REGEX.search(value)
         if match:

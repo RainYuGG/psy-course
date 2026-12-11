@@ -154,6 +154,11 @@ class TestExtractFee:
         text = "課程費用：（另見下方）\n課程時間：2026-12-20 09:00-17:00\n報名費 500元"
         assert extract_fee(text) == ""
 
+    def test_decorative_bullets_are_stripped_from_fee(self) -> None:
+        result = extract_fee("【報名費用】 ➢ 課程原價：1200元")
+        assert "➢" not in result
+        assert "1200" in result
+
     def test_labeled_course_time_line_beats_earlier_sidebar_times(self) -> None:
         text = (
             "其他課程 09:00–17:00 舊課程一覽\n"

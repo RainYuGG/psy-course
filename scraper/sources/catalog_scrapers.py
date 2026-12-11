@@ -16,6 +16,7 @@ from scraper.extractor import (
     extract_fee,
     extract_registration_period,
     extract_registration_url,
+    extract_time_range,
     is_registration_closed,
     normalize_roc_date,
 )
@@ -268,7 +269,13 @@ class GenericCatalogScraper(BaseSourceScraper):
                         if pdf_period:
                             record.registration_period = pdf_period
                         if not record.course_time or record.course_time == "詳見簡章":
-                            record.course_time = _schedule_span(pdf_text) or record.course_time
+                            # _schedule_span needs a 3+-row agenda table; fall back to a
+                            # single labeled time range (e.g. one-session 直播課程 syllabi).
+                            record.course_time = (
+                                _schedule_span(pdf_text)
+                                or extract_time_range(pdf_text)
+                                or record.course_time
+                            )
                         if self.credit_from_pdf and record.has_clinical_credit == "未知":
                             self._credit_from_pdf(pdf_text, record)
                         pdf_url = extract_registration_url(pdf_text, detail_url)
