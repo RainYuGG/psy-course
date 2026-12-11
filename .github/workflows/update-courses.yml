@@ -80,6 +80,12 @@ jobs:
         with:
           path: "docs"
 
+      - name: Wait for artifact metadata to propagate
+        # deploy-pages queries artifact metadata immediately after upload;
+        # GitHub's API can lag a few seconds behind finalization (observed
+        # 2026-12-01/08/11: "Found 0 artifact(s)" right after success).
+        run: sleep 45
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
