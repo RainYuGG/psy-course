@@ -30,11 +30,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.11
         if: github.event_name != 'push'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: "pip"
@@ -55,17 +55,31 @@ jobs:
           git add docs/data/courses.csv docs/data/courses.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(data): update continuing education courses"
-            git push
+            if ! git push; then
+              # Remote moved (workflow re-run or concurrent push). The freshly
+              # scraped data is authoritative, so replay it on the remote tip.
+              cp docs/data/courses.csv /tmp/courses.csv
+              cp docs/data/courses.json /tmp/courses.json
+              git fetch origin master
+              git reset --hard origin/master
+              cp /tmp/courses.csv docs/data/courses.csv
+              cp /tmp/courses.json docs/data/courses.json
+              git add docs/data/courses.csv docs/data/courses.json
+              if ! git diff --cached --quiet; then
+                git commit -m "chore(data): update continuing education courses"
+                git push
+              fi
+            fi
           fi
 
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload GitHub Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: "docs"
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
